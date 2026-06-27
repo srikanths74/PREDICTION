@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Veedu Predict — Chennai House Price Estimator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F6F1E7;
+    --ink:#1B3A4B;
+    --ink-soft:#3E5C6B;
+    --gold:#D4A24E;
+    --terracotta:#C4623B;
+    --line:#D8CFBE;
+    --card:#FFFDF8;
+    --green:#587355;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+ body{
+  background:
+  linear-gradient(rgba(246,241,231,0.90),
+  rgba(246,241,231,0.92)),
+  url('./media/chennai.jpg');
+
+  background-size:cover;
+  background-position:center;
+  background-attachment:fixed;
+
+  color:var(--ink);
+  font-family:'Inter',sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 24px;}
+
+  /* ===== Header ===== */
+  header{
+    padding:28px 0 0;
+    border-bottom:1px solid var(--line);
+  }
+  .topbar{display:flex;justify-content:space-between;align-items:center;padding-bottom:24px;}
+  .logo{
+    font-family:'Fraunces',serif;
+    font-weight:700;
+    font-size:22px;
+    letter-spacing:0.01em;
+  }
+  .logo span{color:var(--terracotta);}
+  .tag-pill{
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:0.12em;
+    background:var(--ink);
+    color:var(--paper);
+    padding:6px 12px;
+    border-radius:100px;
+  }
+
+  /* ===== Hero ===== */
+ .hero{
+  padding:80px 0 70px;
+}
+
+.hero .wrap{
+  display:grid;
+  grid-template-columns: 1fr 1fr;
+  align-items:center;
+  gap:80px;
+}
+  .hero h1{
+    font-family:'Fraunces',serif;
+    font-size:clamp(40px,6vw,68px);
+    line-height:1.04;
+    font-weight:600;
+    letter-spacing:-0.01em;
+  }
+  .hero h1 em{
+    font-style:italic;
+    color:var(--terracotta);
+  }
+  .hero p{
+    margin-top:20px;
+    font-size:17px;
+    color:var(--ink-soft);
+    max-width:480px;
+    line-height:1.6;
+  }
+  .hero-stats{
+    display:flex;
+    gap:32px;
+    margin-top:32px;
+  }
+  .stat-num{
+    font-family:'Fraunces',serif;
+    font-size:32px;
+    font-weight:600;
+    color:var(--ink);
+  }
+  .stat-label{
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:0.08em;
+    color:var(--ink-soft);
+    margin-top:4px;
+  }
+
+  /* signature element: skyline gauge */
+  .skyline{
+    position:relative;
+    height:420px;
+    border-radius:18px;
+
+    background:
+    linear-gradient(
+      rgba(10,20,30,0.45),
+      rgba(10,20,30,0.55)
+    ),
+    url('./media/build.jpg');
+
+    background-size:cover;
+    background-position:center;
+    background-repeat:no-repeat;
+
+    overflow:hidden;
+
+    box-shadow:0 18px 40px -18px rgba(27,58,75,0.45);
+}
+  
+  .skyline-label{
+    position:absolute;
+    top:20px;left:20px;
+    color:var(--gold);
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;
+    letter-spacing:0.12em;
+    text-transform:uppercase;
+  }
+  .skyline-price{
+    position:absolute;
+    bottom:22px;left:24px;
+    color:#fff;
+    font-family:'Fraunces',serif;
+  }
+  .skyline-price .big{font-size:38px;font-weight:600;}
+  .skyline-price .small{font-size:12px;color:#CADBE3;font-family:'Inter',sans-serif;letter-spacing:0.02em;}
+  .sun{
+    position:absolute;
+    width:64px;height:64px;border-radius:50%;
+    background:radial-gradient(circle at 35% 35%, var(--gold), var(--terracotta));
+    top:30px;right:30px;
+    box-shadow:0 0 50px rgba(212,162,78,0.5);
+    transition:transform 1.2s ease, opacity 1.2s ease;
+  }
+
+  /* ===== Section shared ===== */
+  section{padding:56px 0;}
+  .eyebrow{
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:0.16em;
+    color:var(--terracotta);
+    margin-bottom:8px;
+  }
+  h2{
+    font-family:'Fraunces',serif;
+    font-size:clamp(28px,4vw,40px);
+    font-weight:600;
+    letter-spacing:-0.01em;
+  }
+
+  /* ===== Predictor ===== */
+  .predictor{
+    border-top:1px solid var(--line);
+    border-bottom:1px solid var(--line);
+    background:var(--card);
+  }
+  .pred-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:48px;
+    margin-top:36px;
+    align-items:start;
+  }
+  @media(max-width:860px){
+    .pred-grid{grid-template-columns:1fr;}
+    .hero{grid-template-columns:1fr;}
+  }
+  .field{margin-bottom:20px;}
+  .field label{
+    display:block;
+    font-size:12px;
+    font-weight:600;
+    text-transform:uppercase;
+    letter-spacing:0.08em;
+    color:var(--ink-soft);
+    margin-bottom:8px;
+  }
+  .field select, .field input{
+    width:100%;
+    padding:13px 14px;
+    border:1.5px solid var(--line);
+    border-radius:8px;
+    background:#fff;
+    font-family:'Inter',sans-serif;
+    font-size:15px;
+    color:var(--ink);
+    transition:border-color 0.15s ease;
+  }
+  .field select:focus, .field input:focus{
+    outline:none;
+    border-color:var(--terracotta);
+  }
+  .field-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+  .range-row{display:flex;align-items:center;gap:14px;}
+  .range-row input[type=range]{flex:1;accent-color:var(--terracotta);}
+  .range-val{
+    font-family:'JetBrains Mono',monospace;
+    font-size:14px;
+    min-width:60px;
+    text-align:right;
+    color:var(--ink);
+    font-weight:600;
+  }
+
+  .result-card{
+    background:linear-gradient(150deg, var(--ink) 0%, #234A5E 100%);
+    border-radius:18px;
+    padding:32px;
+    color:#fff;
+    position:sticky;
+    top:24px;
+  }
+  .result-eyebrow{
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--gold);
+    margin-bottom:14px;
+  }
+  .result-price{
+    font-family:'Fraunces',serif;
+    font-size:clamp(42px,7vw,58px);
+    font-weight:600;
+    line-height:1;
+  }
+  .result-sub{
+    margin-top:8px;
+    font-size:14px;
+    color:#C7D8E1;
+  }
+  .result-range{
+    margin-top:24px;
+    padding-top:20px;
+    border-top:1px solid rgba(255,255,255,0.15);
+    display:flex;
+    justify-content:space-between;
+    font-size:13px;
+    color:#C7D8E1;
+  }
+  .result-range .v{
+    font-family:'JetBrains Mono',monospace;
+    color:#fff;
+    font-size:15px;
+    display:block;
+    margin-top:4px;
+  }
+  .confidence-bar{
+    margin-top:18px;
+    height:6px;
+    background:rgba(255,255,255,0.12);
+    border-radius:100px;
+    overflow:hidden;
+  }
+  .confidence-fill{
+    height:100%;
+    background:var(--gold);
+    border-radius:100px;
+    transition:width 0.5s ease;
+  }
+  .confidence-label{
+    margin-top:8px;
+    font-size:12px;
+    color:#AFC4CE;
+    font-family:'JetBrains Mono',monospace;
+  }
+  .note{
+    margin-top:18px;
+    font-size:12.5px;
+    color:#9FB6C2;
+    line-height:1.5;
+  }
+
+  /* ===== Localities table ===== */
+  .locality-section{padding-top:64px;}
+  .loc-table-wrap{
+    margin-top:32px;
+    border:1px solid var(--line);
+    border-radius:14px;
+    overflow:hidden;
+    background:var(--card);
+  }
+  table{width:100%;border-collapse:collapse;}
+  thead th{
+    text-align:left;
+    padding:14px 18px;
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:0.1em;
+    color:var(--ink-soft);
+    border-bottom:1px solid var(--line);
+    background:#F0E9DA;
+    cursor:pointer;
+    user-select:none;
+  }
+  tbody td{
+    padding:13px 18px;
+    font-size:14px;
+    border-bottom:1px solid var(--line);
+  }
+  tbody tr:last-child td{border-bottom:none;}
+  tbody tr:hover{background:#FBF7EF;}
+  .psf-bar{
+    display:inline-block;
+    height:6px;
+    background:var(--terracotta);
+    border-radius:100px;
+    vertical-align:middle;
+    margin-right:8px;
+  }
+  .search-row{
+    margin-top:20px;
+  }
+  .search-row input{
+    width:100%;
+    padding:13px 16px;
+    border:1.5px solid var(--line);
+    border-radius:8px;
+    font-size:15px;
+    font-family:'Inter',sans-serif;
+    background:#fff;
+  }
+  .search-row input:focus{outline:none;border-color:var(--terracotta);}
+
+  /* ===== About / methodology ===== */
+  .method{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:24px;
+    margin-top:36px;
+  }
+  @media(max-width:760px){.method{grid-template-columns:1fr;}}
+  .method-card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:24px;
+  }
+  .method-card .num{
+    font-family:'Fraunces',serif;
+    font-size:28px;
+    color:var(--terracotta);
+    font-weight:600;
+  }
+  .method-card h3{
+    font-family:'Fraunces',serif;
+    font-size:18px;
+    margin:10px 0 8px;
+    font-weight:600;
+  }
+  .method-card p{
+    font-size:14px;
+    color:var(--ink-soft);
+    line-height:1.6;
+  }
+
+  footer{
+    border-top:1px solid var(--line);
+    padding:32px 0;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    font-size:13px;
+    color:var(--ink-soft);
+    flex-wrap:wrap;
+    gap:12px;
+  }
+  footer .logo{font-size:16px;}
+
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap topbar">
+    <div class="logo">veedu<span>predict</span></div>
+    <div class="tag-pill">Chennai · 2026 estimates</div>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap" style="display:grid;grid-template-columns:1.1fr 0.9fr;gap:48px;align-items:center;width:100%;">
+    <div>
+      <h1>What's your <em>veedu</em> really worth?</h1>
+      <p>An estimator trained on 2,100+ resale and under-construction listings across 117 Chennai localities — from Adyar's premium streets to the OMR growth corridor. Enter your flat's details and get an instant price range.</p>
+      <div class="hero-stats">
+        <div>
+          <div class="stat-num">2,109</div>
+          <div class="stat-label">Listings analysed</div>
+        </div>
+        <div>
+          <div class="stat-num">117</div>
+          <div class="stat-label">Localities covered</div>
+        </div>
+        <div>
+          <div class="stat-num">₹54L</div>
+          <div class="stat-label">Median city rate /1000 sqft</div>
+        </div>
+      </div>
+    </div>
+    <div class="skyline">
+
+  <div class="skyline-label">Live estimate</div>
+
+  <div class="sun" id="sun"></div>
+
+  <div class="skyline-price">
+    <div class="small">Estimated value</div>
+    <div class="big" id="heroPrice">₹61.7L</div>
+  </div>
+
+</div>
+  </div>
+</section>
+
+<section class="predictor" id="predict">
+  <div class="wrap">
+    <div class="eyebrow">Step 01 — Tell us about the flat</div>
+    <h2>Get your price estimate</h2>
+
+    <div class="pred-grid">
+      <div>
+        <div class="field">
+          <label for="location">Locality</label>
+          <select id="location"></select>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="area">Built-up area (sqft)</label>
+            <input type="number" id="area" value="1100" min="200" max="8000" step="10">
+          </div>
+          <div class="field">
+            <label for="status">Possession status</label>
+            <select id="status">
+              <option value="Ready to move">Ready to move</option>
+              <option value="Under Construction">Under construction</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="bhk">Bedrooms (BHK)</label>
+            <select id="bhk">
+              <option value="1">1 BHK</option>
+              <option value="2" selected>2 BHK</option>
+              <option value="3">3 BHK</option>
+              <option value="4">4 BHK</option>
+              <option value="5">5 BHK</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="bathroom">Bathrooms</label>
+            <select id="bathroom">
+              <option value="1">1</option>
+              <option value="2" selected>2</option>
+              <option value="3">3</option>
+              <option value="4">4</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="age">Age of property: <span id="ageLabel">0 years</span></label>
+          <div class="range-row">
+            <input type="range" id="age" min="0" max="20" value="0" step="1">
+            <span class="range-val" id="ageVal">0 yrs</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="result-card">
+        <div class="result-eyebrow">Estimated price · 2026</div>
+        <div class="result-price" id="mainPrice">₹0 L</div>
+        <div class="result-sub" id="psfNote">≈ ₹0 / sqft</div>
+
+        <div class="confidence-bar"><div class="confidence-fill" id="confFill" style="width:50%"></div></div>
+        <div class="confidence-label" id="confLabel">Based on 0 comparable listings</div>
+
+        <div class="result-range">
+          <div>Lower estimate<span class="v" id="lowPrice">—</span></div>
+          <div>Upper estimate<span class="v" id="highPrice">—</span></div>
+        </div>
+
+        <div class="note">Estimate derived from a locality price-per-sqft model adjusted for possession status, age, BHK and bathroom count. Actual market prices vary by builder, floor, and amenities — use this as a starting reference, not a valuation.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="locality-section">
+  <div class="wrap">
+    <div class="eyebrow">Step 02 — Explore the data</div>
+    <h2>Price per sqft by locality</h2>
+    <div class="search-row">
+      <input type="text" id="locSearch" placeholder="Search a locality, e.g. Velachery, Anna Nagar, OMR…">
+    </div>
+    <div class="loc-table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th data-sort="name">Locality</th>
+            <th data-sort="psf">Median ₹/sqft</th>
+            <th data-sort="price">Indicative price (1100 sqft, 2BHK)</th>
+            <th data-sort="count">Listings</th>
+          </tr>
+        </thead>
+        <tbody id="locTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="eyebrow">How it works</div>
+    <h2>Built from real listing data</h2>
+    <div class="method">
+      <div class="method-card">
+        <div class="num">01</div>
+        <h3>Locality baseline</h3>
+        <p>Each of the 117 localities has its own median price per sqft, calculated from actual listings — Alwarpet and Royapettah sit far above Veppampattu and Kelambakkam.</p>
+      </div>
+      <div class="method-card">
+        <div class="num">02</div>
+        <h3>Adjustments</h3>
+        <p>The baseline rate is adjusted for possession status (ready vs under-construction), the property's age, and configuration — more bedrooms and bathrooms shift the per-sqft rate.</p>
+      </div>
+      <div class="method-card">
+        <div class="num">03</div>
+        <h3>Range, not a single number</h3>
+        <p>Because real listings vary widely even within one locality, the estimate is shown as a range — a more honest reflection of how Chennai's resale market actually prices flats.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap" style="display:flex;justify-content:space-between;width:100%;flex-wrap:wrap;gap:12px;">
+    <div class="logo">veedu<span>predict</span></div>
+    <div>Estimates for guidance only · Not a substitute for a professional valuation</div>
+  </div>
+</footer>
+
+<script>
+const MODEL = {"overall_psf": 5400.0, "locations": {"Adambakam": {"psf": 8396.5, "count": 8}, "Adyar": {"psf": 15206.0, "count": 11}, "Agaramthen": {"psf": 4722.0, "count": 7}, "Alandur": {"psf": 7808.0, "count": 4}, "Alwarpet": {"psf": 20992.5, "count": 10}, "Ambattur": {"psf": 4849.0, "count": 21}, "Ambattur INDUSTRIAL ESTATE": {"psf": 4849.0, "count": 4}, "Aminjikarai": {"psf": 11538.0, "count": 3}, "Anakaputhur": {"psf": 4600.0, "count": 6}, "Anna Nagar": {"psf": 15989.0, "count": 22}, "Avadi": {"psf": 4329.0, "count": 3}, "Ayanambakkam": {"psf": 5249.0, "count": 9}, "Ayanavaram": {"psf": 8397.0, "count": 3}, "Ayapakkam": {"psf": 5549.0, "count": 8}, "Besant Nagar": {"psf": 17967.0, "count": 4}, "Chitlapakkam": {"psf": 6000.0, "count": 8}, "Chromepet": {"psf": 4857.0, "count": 79}, "East Tambaram": {"psf": 7100.0, "count": 47}, "Egmore": {"psf": 15842.0, "count": 7}, "Elandanur": {"psf": 5200.0, "count": 3}, "Gerugambakkam": {"psf": 5149.0, "count": 15}, "Gowrivakkam": {"psf": 6402.0, "count": 12}, "Guduvancheri": {"psf": 4047.0, "count": 11}, "Guindy": {"psf": 15358.5, "count": 6}, "Iyappanthangal": {"psf": 7172.0, "count": 15}, "Iyyappanthangal": {"psf": 4900.0, "count": 14}, "Kanathur Reddikuppam": {"psf": 5797.0, "count": 9}, "Kandigai": {"psf": 5394.0, "count": 4}, "Karapakkam": {"psf": 6473.5, "count": 26}, "Kattankulathur": {"psf": 3643.0, "count": 9}, "Kattupakkam": {"psf": 4626.0, "count": 6}, "Keelkattalai": {"psf": 5500.0, "count": 9}, "Kelambakkam": {"psf": 3299.0, "count": 70}, "Kilpauk": {"psf": 11979.0, "count": 9}, "Kodambakkam": {"psf": 9874.5, "count": 4}, "Kolapakkam": {"psf": 4686.0, "count": 31}, "Kolathur": {"psf": 6500.0, "count": 25}, "Korattur": {"psf": 7185.0, "count": 4}, "Kotivakkam": {"psf": 7461.0, "count": 5}, "Kotturpuram": {"psf": 17639.5, "count": 20}, "Kovilambakkam": {"psf": 6189.5, "count": 6}, "Kovur": {"psf": 5172.0, "count": 18}, "Koyambedu": {"psf": 6499.0, "count": 19}, "Kundrathur": {"psf": 4900.0, "count": 18}, "Madambakkam": {"psf": 5192.0, "count": 23}, "Madhavaram": {"psf": 4899.0, "count": 43}, "Madipakkam": {"psf": 6500.0, "count": 40}, "Manapakkam": {"psf": 5150.5, "count": 8}, "Mangadu": {"psf": 6235.0, "count": 3}, "Maraimalai Nagar": {"psf": 4163.5, "count": 4}, "Medavakkam": {"psf": 5500.0, "count": 70}, "Mogappair": {"psf": 6032.5, "count": 30}, "Moolacheri": {"psf": 4368.0, "count": 4}, "Moolakadai": {"psf": 6970.0, "count": 4}, "Mugalivakkam": {"psf": 5500.0, "count": 13}, "Nandambakkam": {"psf": 8041.0, "count": 3}, "Nanganallur": {"psf": 7581.0, "count": 4}, "Nanmangalam": {"psf": 4800.0, "count": 19}, "Navallur": {"psf": 4816.0, "count": 13}, "Nesapakkam": {"psf": 7500.0, "count": 6}, "Nungambakkam": {"psf": 17945.0, "count": 3}, "Oragadam Industrial Corridor": {"psf": 4416.5, "count": 4}, "Other": {"psf": 6087.0, "count": 84}, "Ottiyabakkam": {"psf": 4631.5, "count": 6}, "Ottiyambakkam": {"psf": 5486.5, "count": 8}, "Padappai": {"psf": 3470.0, "count": 5}, "Padur": {"psf": 4360.0, "count": 15}, "Pallavaram": {"psf": 6803.0, "count": 23}, "Pallikaranai": {"psf": 5645.0, "count": 7}, "Pammal": {"psf": 5339.0, "count": 85}, "Pattabiram": {"psf": 4256.0, "count": 4}, "Peerakankaranai": {"psf": 4138.0, "count": 3}, "Perumalpattu": {"psf": 2957.0, "count": 4}, "Perumbakkam": {"psf": 4597.0, "count": 53}, "Perungalathur": {"psf": 4175.0, "count": 41}, "Perungudi": {"psf": 8474.0, "count": 74}, "Poonamallee": {"psf": 5400.0, "count": 20}, "Porur": {"psf": 7198.0, "count": 31}, "Pozhichalur": {"psf": 4800.0, "count": 17}, "Pudupakkam": {"psf": 5186.5, "count": 6}, "Ragavendra Colony": {"psf": 4849.0, "count": 4}, "Rajakilpakkam": {"psf": 5588.0, "count": 19}, "Ramapuram": {"psf": 6652.0, "count": 3}, "Royapettah": {"psf": 21474.0, "count": 19}, "Saidapet": {"psf": 10258.0, "count": 9}, "Saligramam": {"psf": 10141.0, "count": 3}, "Selaiyur": {"psf": 5478.5, "count": 68}, "Sembakkam": {"psf": 5555.0, "count": 42}, "Semmancheri": {"psf": 4517.0, "count": 10}, "Sholinganallur": {"psf": 5465.0, "count": 85}, "Singaperumal Koil": {"psf": 5357.0, "count": 3}, "Siruseri": {"psf": 4250.0, "count": 18}, "Sithalapakkam": {"psf": 5071.0, "count": 20}, "T Nagar": {"psf": 16749.0, "count": 17}, "Thaiyur": {"psf": 3799.0, "count": 19}, "Thalambur": {"psf": 4949.5, "count": 4}, "Thandalam": {"psf": 3149.0, "count": 10}, "Thirumazhisai": {"psf": 4270.5, "count": 14}, "Thirumullaivoyal": {"psf": 3799.5, "count": 28}, "Thiruporur": {"psf": 3333.0, "count": 3}, "Thiruvanmiyur": {"psf": 11159.0, "count": 6}, "Thiruverkadu": {"psf": 5166.5, "count": 4}, "Thoraipakkam OMR": {"psf": 5499.0, "count": 6}, "Tiruvottiyur": {"psf": 4752.0, "count": 30}, "Urapakkam": {"psf": 4000.0, "count": 9}, "Vadapalani": {"psf": 11138.5, "count": 24}, "Valasaravakkam": {"psf": 8657.0, "count": 4}, "Vanagaram": {"psf": 5698.0, "count": 23}, "Velachery": {"psf": 8500.0, "count": 11}, "Velappanchavadi": {"psf": 6294.5, "count": 4}, "Vengaivasal": {"psf": 5950.0, "count": 11}, "Vengambakkam": {"psf": 4722.0, "count": 7}, "Veppampattu": {"psf": 3650.0, "count": 129}, "Virugambakkam": {"psf": 7821.0, "count": 5}, "West Mambalam": {"psf": 8009.5, "count": 6}, "West Tambaram": {"psf": 5500.0, "count": 6}, "tambaram west": {"psf": 5600.0, "count": 14}}, "status_mult": {"Ready to move": 0.9774, "Under Construction": 1.0185}, "age_coef": -63.384633507793744, "age_intercept": 6420.273972382473, "bhk_bath_coef": [1040.481, 530.469], "bhk_bath_intercept": 2525.9795458893245};
+
+const locSelect = document.getElementById('location');
+const locations = Object.keys(MODEL.locations).sort();
+locations.forEach(loc => {
+  const opt = document.createElement('option');
+  opt.value = loc;
+  opt.textContent = loc;
+  if(loc === 'Velachery') opt.selected = true;
+  locSelect.appendChild(opt);
+});
+
+const ageSlider = document.getElementById('age');
+const ageVal = document.getElementById('ageVal');
+const ageLabel = document.getElementById('ageLabel');
+
+function fmtINR(num){
+  // num in lakhs
+  if(num >= 100){
+    return '₹' + (num/100).toFixed(2) + ' Cr';
+  }
+  return '₹' + num.toFixed(1) + ' L';
+}
+
+function predict(){
+  const loc = locSelect.value;
+  const area = parseFloat(document.getElementById('area').value) || 0;
+  const status = document.getElementById('status').value;
+  const bhk = parseFloat(document.getElementById('bhk').value);
+  const bathroom = parseFloat(document.getElementById('bathroom').value);
+  const age = parseFloat(ageSlider.value);
+
+  const locData = MODEL.locations[loc] || {psf: MODEL.overall_psf, count: 0};
+  let psf = locData.psf;
+
+  // status multiplier
+  psf *= MODEL.status_mult[status] || 1;
+
+  // age effect (relative to age=0, normalized)
+  const ageEffect = MODEL.age_coef * age;
+  const ageBaseline = MODEL.age_intercept; // intercept at age 0 from a separate fit
+  // express as a ratio adjustment relative to baseline
+  const ageRatio = (ageBaseline + ageEffect) / ageBaseline;
+  psf *= ageRatio;
+
+  // bhk/bathroom effect - small relative adjustment vs typical 2bhk/2bath
+  const typical = MODEL.bhk_bath_intercept + MODEL.bhk_bath_coef[0]*2 + MODEL.bhk_bath_coef[1]*2;
+  const current = MODEL.bhk_bath_intercept + MODEL.bhk_bath_coef[0]*bhk + MODEL.bhk_bath_coef[1]*bathroom;
+  const configRatio = current / typical;
+  psf *= configRatio;
+
+  const price = (psf * area) / 100000; // in lakhs
+
+  const low = price * 0.85;
+  const high = price * 1.15;
+
+  document.getElementById('mainPrice').textContent = fmtINR(price);
+  document.getElementById('psfNote').textContent = '≈ ₹' + Math.round(psf).toLocaleString('en-IN') + ' / sqft in ' + loc;
+  document.getElementById('lowPrice').textContent = fmtINR(low);
+  document.getElementById('highPrice').textContent = fmtINR(high);
+  document.getElementById('heroPrice').textContent = fmtINR(price);
+
+  const conf = Math.min(100, 30 + locData.count * 1.2);
+  document.getElementById('confFill').style.width = conf + '%';
+  document.getElementById('confLabel').textContent = 'Based on ' + locData.count + ' comparable listing' + (locData.count===1?'':'s') + ' in ' + loc;
+
+  // sun position based on relative price (visual flourish)
+  const sun = document.getElementById('sun');
+  const t = Math.max(0, Math.min(1, (psf - 3000) / 18000));
+  sun.style.transform = 'translateY(' + (40 - t*40) + 'px)';
+  sun.style.opacity = (0.5 + t*0.5).toFixed(2);
+
+ 
+ 
+}
+
+ageSlider.addEventListener('input', () => {
+  const v = ageSlider.value;
+  ageVal.textContent = v + ' yrs';
+  ageLabel.textContent = v + (v==1 ? ' year' : ' years');
+  predict();
+});
+
+['location','area','status','bhk','bathroom'].forEach(id => {
+  document.getElementById(id).addEventListener('input', predict);
+  document.getElementById(id).addEventListener('change', predict);
+});
+
+predict();
+
+// ===== Locality table =====
+const tbody = document.getElementById('locTableBody');
+let rows = locations.map(loc => {
+  const d = MODEL.locations[loc];
+  const indicative = (d.psf * 1100 * 1.04) / 100000; // approx for 2BHK/2bath ready-to-move adjustment
+  return {name: loc, psf: d.psf, count: d.count, price: indicative};
+});
+
+const maxPsf = Math.max(...rows.map(r => r.psf));
+
+function renderTable(data){
+  tbody.innerHTML = '';
+  data.forEach(r => {
+    const tr = document.createElement('tr');
+    const barWidth = Math.round((r.psf / maxPsf) * 60);
+    tr.innerHTML = `
+      <td>${r.name}</td>
+      <td><span class="psf-bar" style="width:${barWidth}px"></span>₹${Math.round(r.psf).toLocaleString('en-IN')}</td>
+      <td>${fmtINR(r.price)}</td>
+      <td>${r.count}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+let sortKey = 'psf', sortAsc = true;
+function sortRows(){
+  rows.sort((a,b) => {
+    if(sortKey === 'name') return sortAsc ? a.name.localeCompare(b.name) : b.name.localeCompare(a.name);
+    return sortAsc ? a[sortKey]-b[sortKey] : b[sortKey]-a[sortKey];
+  });
+}
+sortRows();
+renderTable(rows.slice(0,10));
+
+document.querySelectorAll('thead th').forEach(th => {
+  th.addEventListener('click', () => {
+    const key = th.dataset.sort;
+    if(sortKey === key) sortAsc = !sortAsc; else { sortKey = key; sortAsc = (key==='name'); }
+    sortRows();
+    renderTable(rows.filter(r => r.name.toLowerCase().includes(document.getElementById('locSearch').value.toLowerCase())));
+  });
+});
+
+document.getElementById('locSearch').addEventListener('input', e => {
+
+  const q = e.target.value.toLowerCase();
+
+  // if search empty → show only first 10
+  if(q === ''){
+    renderTable(rows.slice(0,10));
+    return;
+  }
+
+  // show searched localities
+  const filtered = rows.filter(r =>
+    r.name.toLowerCase().includes(q)
+  );
+
+  renderTable(filtered);
+
+});
+
+</script>
+
+</body>
+</html>
